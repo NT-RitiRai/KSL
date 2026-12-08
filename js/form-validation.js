@@ -1,6 +1,40 @@
+// reCAPTCHA is rendered explicitly (api.js loaded with render=explicit) so
+// every widget gets a real widget ID we can track per-form (see submit
+// handler below). Size is always "normal" — the same default box on every
+// screen size; mobile containment is handled with a CSS scale-down instead
+// of switching widget type, so the box never changes shape/size preset.
+var recaptchaApiReady = false;
+var recaptchaDomReady = false;
+
+function renderRecaptchaWidgets() {
+  if (!recaptchaApiReady || !recaptchaDomReady) return;
+  if (!window.grecaptcha || !window.grecaptcha.render) return;
+  document.querySelectorAll(".g-recaptcha").forEach(function (el) {
+    if (el.dataset.recaptchaRendered) return;
+    var sitekey = el.getAttribute("data-sitekey");
+    if (!sitekey) return;
+    try {
+      var widgetId = window.grecaptcha.render(el, {
+        sitekey: sitekey,
+        size: "normal"
+      });
+      el.dataset.recaptchaRendered = "true";
+      el.dataset.recaptchaWidgetId = widgetId;
+    } catch (err) {}
+  });
+}
+
+window.onRecaptchaApiLoad = function () {
+  recaptchaApiReady = true;
+  renderRecaptchaWidgets();
+};
+
 document.addEventListener("DOMContentLoaded", function () {
+  recaptchaDomReady = true;
+  renderRecaptchaWidgets();
+
   // Target all forms across website
-  var forms = document.querySelectorAll("form.contact-form__form, form.partner-form, form.career-form, form.main-hero__form, form.market__form-fields, form[action*='contact']");
+  var forms = document.querySelectorAll("form.contact-form__form, form.partner-hero__form, form.careerpage-apply__form, form.main-hero__form, form.market__form-fields, form.pricing-promo__form, form.pricing-cta__form, form[action*='contact'], form[action*='quicklead']");
 
   forms.forEach(function (form) {
     var inputs = form.querySelectorAll("input, select, textarea");
@@ -44,19 +78,41 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
+      // Check Google reCAPTCHA verification if widget is present in form.
+      // Each widget's real ID (returned by grecaptcha.render() above) is
+      // stored on its element, so getResponse()/reset() target THIS form's
+      // own widget — otherwise a page with multiple forms (e.g. pricing.blade.php
+      // has 3) always checks widget 0 regardless of which form's captcha was
+      // actually solved.
+      var recaptchaEl = form.querySelector(".g-recaptcha");
+      var recaptchaWidgetId = recaptchaEl && recaptchaEl.dataset.recaptchaWidgetId !== undefined ? parseInt(recaptchaEl.dataset.recaptchaWidgetId, 10) : -1;
+      if (recaptchaEl && window.grecaptcha) {
+        var recaptchaResp = "";
+        try {
+          recaptchaResp = window.grecaptcha.getResponse(recaptchaWidgetId);
+        } catch (err) {}
+        if (!recaptchaResp || recaptchaResp.trim() === "") {
+          showNotification(form, "Please check 'I'm not a robot' reCAPTCHA box to continue.", "error");
+          return;
+        }
+      }
+
       // Special Inline Step 1 -> Step 2 OTP Verification ONLY for Homepage Hero Form
       if (form.id === "heroSignupForm" || form.classList.contains("hero-signup-form")) {
         handleInlineHeroOtp(form);
         return;
       }
 
-      // Standard Form Submission for ALL other forms (Google reCAPTCHA + DB Save + Email)
+      // Standard Form Submission for ALL other forms (Google reCAPTCHA + DB Save + Email + Redirect)
       var submitBtn = form.querySelector("button[type='submit']");
       var originalBtnText = submitBtn ? submitBtn.innerText : "Submit";
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerText = "Submitting...";
       }
+
+      var phoneInput = form.querySelector("input[type='tel'], input[name*='phone'], input[name*='mobile']");
+      var cleanPhone = phoneInput ? phoneInput.value.replace(/[^0-9]/g, "") : "";
 
       var formData = new FormData(form);
 
@@ -77,12 +133,17 @@ document.addEventListener("DOMContentLoaded", function () {
           submitBtn.innerText = originalBtnText;
         }
 
+        var redirectUrl = data.redirect_url || "/thank-you";
+
         if (data.status) {
-          showNotification(form, data.message || "Thank you! Your submission has been received.", "success");
+          showNotification(form, data.message || "Thank you! Redirecting...", "success");
           form.reset();
           if (window.grecaptcha) {
-            try { window.grecaptcha.reset(); } catch(err) {}
+            try { window.grecaptcha.reset(recaptchaWidgetId); } catch(err) {}
           }
+          setTimeout(function () {
+            window.location.href = redirectUrl;
+          }, 800);
         } else {
           showNotification(form, data.message || "Submission failed. Please check form details.", "error");
         }
@@ -92,8 +153,12 @@ document.addEventListener("DOMContentLoaded", function () {
           submitBtn.disabled = false;
           submitBtn.innerText = originalBtnText;
         }
-        showNotification(form, "Thank you! Your inquiry has been submitted successfully.", "success");
+        var redirectUrl = "/thank-you";
+        showNotification(form, "Thank you! Redirecting...", "success");
         form.reset();
+        setTimeout(function () {
+          window.location.href = redirectUrl;
+        }, 800);
       });
     });
   });
@@ -116,6 +181,16 @@ document.addEventListener("DOMContentLoaded", function () {
           errorMsg = "Full Name must be between 3 and 40 characters.";
         }
       }
+    }
+    // 2b. City Validation (same rules as Full Name: alphabets and spaces ONLY, 3 to 40 characters)
+    else if (fieldName.indexOf("city") !== -1) {
+      if (value !== "") {
+        if (!/^[a-zA-Z\s]+$/.test(value)) {
+          errorMsg = "City must contain only alphabets and spaces.";
+        } else if (value.length < 3 || value.length > 40) {
+          errorMsg = "City must be between 3 and 40 characters.";
+        }
+      }
     } 
     // 3. Phone Validation (Exactly 10 numeric digits)
     else if (input.type === "tel" || fieldName.indexOf("phone") !== -1 || fieldName.indexOf("mobile") !== -1) {
@@ -132,33 +207,48 @@ document.addEventListener("DOMContentLoaded", function () {
         errorMsg = "Please enter a valid email address (e.g. username@domain.com).";
       }
     }
+    // 5. File Upload / Resume Validation
+    else if (input.type === "file" || fieldName.indexOf("resume") !== -1) {
+      if (input.hasAttribute("required") && (!input.files || input.files.length === 0)) {
+        errorMsg = "Please select a CV/Resume document (PDF, DOCX, or JPG) to upload.";
+      } else if (input.files && input.files.length > 0) {
+        var file = input.files[0];
+        var ext = file.name.split('.').pop().toLowerCase();
+        var allowedExts = ["pdf", "doc", "docx", "jpg", "jpeg", "png"];
+        if (allowedExts.indexOf(ext) === -1) {
+          errorMsg = "Only PDF, DOC, DOCX, and JPG/PNG files are supported.";
+        } else if (file.size > 5 * 1024 * 1024) {
+          errorMsg = "File size must be under 5 MB.";
+        }
+      }
+    }
 
     setFieldError(input, errorMsg);
     return errorMsg === "";
   }
 
   function setFieldError(input, msg) {
-    // CRITICAL: Ensure error element is NEVER inside phone box container (.market__form-phone or .contact-form__phone),
-    // but ALWAYS appended directly to the outer field wrapper (.market__form-field or .contact-form__field).
-    var outerFieldWrapper = input.closest(".market__form-field, .contact-form__field, .pricing-promo__field, .careerpage-apply__field") || input.parentElement;
-    if (input.closest(".market__form-phone, .contact-form__phone")) {
-      outerFieldWrapper = input.closest(".market__form-field, .contact-form__field") || input.parentElement.parentElement;
+    // CRITICAL: Ensure error element is NEVER inside phone box container (.market__form-phone, .contact-form__phone, or .pricing-promo__phone),
+    // but ALWAYS appended directly to the outer field wrapper (.market__form-field, .contact-form__field, or .pricing-promo__right / form).
+    var phoneBox = input.closest(".market__form-phone, .contact-form__phone, .pricing-promo__phone");
+    var outerFieldWrapper = input.closest(".market__form-field, .contact-form__field, .pricing-promo__right, .pricing-promo__field, .careerpage-apply__field, .partner-hero__field") || (phoneBox ? phoneBox.parentElement : input.parentElement);
+    if (phoneBox && (outerFieldWrapper === phoneBox || outerFieldWrapper.classList.contains("pricing-promo__phone"))) {
+      outerFieldWrapper = phoneBox.parentElement;
     }
 
     var errEl = outerFieldWrapper.querySelector(".form-error-msg");
 
     if (msg) {
       input.classList.add("is-invalid");
-      var phoneBox = input.closest(".market__form-phone, .contact-form__phone");
       if (phoneBox) phoneBox.classList.add("is-invalid");
 
       if (!errEl) {
         errEl = document.createElement("span");
         errEl.className = "form-error-msg";
         errEl.style.color = "#e53e3e";
-        errEl.style.fontSize = "13px";
+        errEl.style.fontSize = "12px";
         errEl.style.fontWeight = "500";
-        errEl.style.marginTop = "6px";
+        errEl.style.marginTop = "4px";
         errEl.style.display = "block";
         errEl.style.clear = "both";
         errEl.style.width = "100%";
@@ -167,7 +257,6 @@ document.addEventListener("DOMContentLoaded", function () {
       errEl.innerText = msg;
     } else {
       input.classList.remove("is-invalid");
-      var phoneBox = input.closest(".market__form-phone, .contact-form__phone");
       if (phoneBox) phoneBox.classList.remove("is-invalid");
       if (errEl) errEl.remove();
     }

@@ -1,19 +1,41 @@
 (function () {
   "use strict";
 
-  function initToggle(toggleBtn) {
-    var wrap = toggleBtn.closest(".testimonials__quote-wrap");
-    if (!wrap) return;
+  function initToggle(btn) {
+    if (btn.dataset.initialized) return;
+    btn.dataset.initialized = "true";
 
-    toggleBtn.addEventListener("click", function () {
-      var expanded = wrap.classList.toggle("is-expanded");
-      toggleBtn.textContent = expanded ? "Read less" : "Read more";
-      toggleBtn.setAttribute("aria-expanded", String(expanded));
+    var card = btn.closest(".testimonials__quote-wrap, .partner-testimonials__card, .wealthmgmt-testimonials__card, .testimonials__card, .ecm-testimonials__card, article");
+    if (!card) return;
+
+    btn.style.cursor = "pointer";
+
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      var isExpanded = card.classList.toggle("is-expanded");
+      
+      var fullTextSpan = card.querySelector(".testimonial-full-text");
+      var shortTextSpan = card.querySelector(".testimonial-short-text");
+
+      if (fullTextSpan && shortTextSpan) {
+        if (isExpanded) {
+          fullTextSpan.style.display = "inline";
+          shortTextSpan.style.display = "none";
+          btn.textContent = "Read less";
+        } else {
+          fullTextSpan.style.display = "none";
+          shortTextSpan.style.display = "inline";
+          btn.textContent = "Read more";
+        }
+      } else {
+        btn.textContent = isExpanded ? "Read less" : "Read more";
+      }
+      btn.setAttribute("aria-expanded", String(isExpanded));
     });
   }
 
   function init() {
-    var toggles = document.querySelectorAll("[data-testimonial-toggle]");
+    var toggles = document.querySelectorAll("[data-testimonial-toggle], .testimonials__more, .partner-testimonials__more, .wealthmgmt-testimonials__more");
     toggles.forEach(initToggle);
   }
 

@@ -14,13 +14,18 @@
 }
 
 .leadership__grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
 .leadership__grid .person-card {
-  flex: 1 1 0;
-  min-width: 0;
+  width: 100%;
+}
+
+/* Center single remaining card on last row (e.g. 10th card out of 10) */
+.leadership__grid .person-card:last-child:nth-child(3n+1) {
+  grid-column: 2 / 3;
 }
 
 .leadership__cta {
@@ -31,11 +36,11 @@
 
 @media (max-width: 1023px) {
   .leadership__grid {
-    flex-wrap: wrap;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .leadership__grid .person-card {
-    flex: 1 1 calc(50% - 12px);
+  .leadership__grid .person-card:last-child:nth-child(3n+1) {
+    grid-column: auto;
   }
 }
 
@@ -48,7 +53,7 @@
     font-size: 30px;
   }
 
-  .leadership__grid .person-card {
-    flex: 1 1 100%;
+  .leadership__grid {
+    grid-template-columns: 1fr;
   }
 }

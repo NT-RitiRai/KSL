@@ -52,34 +52,38 @@
   z-index: 1;
   flex: 0 0 302px;
   scroll-snap-align: start;
-  /* Base height matches Figma's hover/CTA-visible state (426px). On devices
-     without real hover (touch), the "Know more" link stays always visible here
-     — see .products__card-link comment. Mouse/trackpad devices get the
-     Figma-accurate collapsed-until-hover treatment below. */
-  height: 426px;
+  height: auto;
+  min-height: 390px;
   background: var(--grey-pure-white);
   border: 1px solid rgba(0, 89, 154, 0.16);
   border-radius: 24px;
   box-shadow: 0px 3px 32px 0px rgba(0, 0, 0, 0.04);
-  padding: 20px;
+  padding: 32px 28px 28px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
-  gap: 24px;
+  gap: 20px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.products__card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary-blue);
+  box-shadow: 0px 12px 40px 0px rgba(0, 89, 154, 0.12);
 }
 
 .products__icon {
-  height: 64px;
-  width: 64px;
+  height: 60px;
+  width: 60px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px;
+  padding: 12px;
   background: rgba(0, 89, 154, 0.08);
   border: 0.762px solid rgba(0, 89, 154, 0.16);
   border-radius: 16px;
-  /* kf_2381_9153_background-color_0 */
+  flex-shrink: 0;
   transition: background-color 0.3s ease-out;
 }
 
@@ -88,11 +92,8 @@
 }
 
 .products__icon img {
-  width: 36px;
-  height: 36px;
-  /* kf_2381_9155_background-color_0 — Figma reports the icon glyph's fill swap (blue -> white)
-     as a background-color keyframe; since the icon is a flat-color <img>, filter achieves the
-     same visual result without needing to inline the SVG. */
+  width: 32px;
+  height: 32px;
   transition: filter 0.3s ease-out;
 }
 
@@ -103,79 +104,66 @@
 .products__card-body {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   flex: 1;
+  width: 100%;
 }
 
 .products__card-heading {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .products__card-name {
   font-family: var(--font-base);
   font-weight: 600;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.25;
   color: var(--grey-pure-black);
 }
 
 .products__card-tagline {
   font-weight: 500;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.35;
   color: var(--grey-pure-black);
 }
 
 .products__card-desc {
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--grey-dark-grey);
 }
 
 .products__card-link {
-  /* Always visible by default, in normal flex flow — pinned to the bottom via
-     margin-top:auto. On touch/hybrid devices hover/pointer media features are
-     unreliable, so the CTA stays in flow here to avoid it ever being
-     permanently clipped out of view. Mouse/trackpad devices get the
-     collapsed-until-hover treatment in the (hover: hover) block below. */
   margin-top: auto;
-  display: inline-flex;
+  display: none;
   align-items: center;
+  gap: 6px;
   color: var(--primary-blue);
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.products__card:hover .products__card-link {
+  display: inline-flex;
 }
 
 .products__card-link img {
-  width: 24px;
-  height: 24px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .products__card {
-    height: 378px;
-    overflow: hidden;
-    transition: height 0.3s ease-out;
-  }
-
-  .products__card:hover {
-    height: 426px;
-  }
-
-  /* .products__card-link {
-    opacity: 0;
-    transition: opacity 0.2s ease-out;
-  } */
-
-  .products__card:hover .products__card-link {
-    opacity: 1;
-  }
+  width: 20px;
+  height: 20px;
 }
 
 @media (max-width: 1023px) {
   .products__row {
     padding-left: 2px;
+  }
+
+  .products__card-link {
+    display: inline-flex !important;
   }
 }
 

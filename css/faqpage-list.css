@@ -1,4 +1,4 @@
-/* Frequently Asked Questions — dedicated FAQ page list, Figma node 1190:4368
+/* Frequently Asked Questions - dedicated FAQ page list, Figma node 1190:4368
    Individual accordion items reuse the shared .faq__item family from faq.css. */
 
 .faqpage-list {
@@ -20,7 +20,7 @@
   align-items: center;
   gap: 20px;
   text-align: center;
-  max-width: 743px;
+  max-width: 1000px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -41,19 +41,15 @@
 
 .faqpage-list__filters {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px 10px;
   background: rgba(0, 89, 154, 0.12);
   border-radius: 56px;
-  padding: 12px;
+  padding: 10px 14px;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 .faqpage-list__filters::-webkit-scrollbar {

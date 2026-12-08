@@ -107,10 +107,25 @@
   font-size: 18px;
   font-weight: 600;
   color: var(--grey-medium-dark-grey);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
 }
 
 .ibcx-pagination__step--next {
   color: var(--primary-blue);
+}
+
+.ibcx-pagination__step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ibcx-page {
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .ibcx-pagination__numbers {

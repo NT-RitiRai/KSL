@@ -50,13 +50,13 @@
 
 .timeline__card {
   position: relative;
-  flex: 0 0 302px;
+  flex: 0 0 280px;
   scroll-snap-align: start;
-  height: 270px;
-  border-radius: 24px;
+  height: 220px;
+  border-radius: 20px;
   background: var(--grey-pure-white);
   border: 1px solid var(--grey-light-grey);
-  padding: 24px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,7 +64,12 @@
   text-align: center;
   overflow: hidden;
   cursor: pointer;
-  transition: background 0.3s ease, border-color 0.3s ease, transform 0.15s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.15s ease, box-shadow 0.3s ease;
+}
+
+.timeline__card:hover,
+.timeline__card.is-active {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
 }
 
 .timeline__card:active {
@@ -77,9 +82,10 @@
 }
 
 .timeline__year {
-  font-size: 26px;
-  font-weight: 500;
-  transition: transform 0.3s ease, font-size 0.3s ease;
+  font-size: 28px;
+  font-weight: 600;
+  transition: font-size 0.3s ease, transform 0.3s ease, margin 0.3s ease;
+  margin: 0;
   /* gradient year number on plain cards, matching Figma's blue-to-red text fill */
   background: linear-gradient(180deg, var(--primary-blue) 0%, var(--secondary-red) 100%);
   -webkit-background-clip: text;
@@ -97,17 +103,19 @@
 .timeline__reveal {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease, opacity 0.3s ease, margin-top 0.3s ease;
+  margin-top: 0;
+  transition: max-height 0.35s ease, opacity 0.35s ease, margin-top 0.35s ease;
 }
 
 .timeline__card-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--primary-blue);
+  margin: 0;
 }
 
 .timeline__card--filled .timeline__card-title {
@@ -115,9 +123,10 @@
 }
 
 .timeline__card-desc {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--grey-dark-grey);
+  margin: 0;
 }
 
 .timeline__card--filled .timeline__card-desc {
@@ -127,15 +136,15 @@
 /* Expanded state — triggered by hover (desktop) or .is-active (click/keyboard, all inputs) */
 .timeline__card:hover .timeline__year,
 .timeline__card.is-active .timeline__year {
-  transform: translateY(-66px);
-  font-size: 20px;
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
 .timeline__card:hover .timeline__reveal,
 .timeline__card.is-active .timeline__reveal {
-  max-height: 190px;
+  max-height: 200px;
   opacity: 1;
-  margin-top: 16px;
 }
 
 .timeline__controls {

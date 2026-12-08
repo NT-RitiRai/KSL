@@ -71,14 +71,23 @@
 .wealthmgmt-testimonials__quote {
   font-size: 16px;
   font-style: italic;
-  line-height: 1.25;
+  line-height: 1.35;
   color: var(--grey-lightest-grey);
 }
 
-.wealthmgmt-testimonials__quote span {
+.wealthmgmt-testimonials__more {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 600;
   font-style: normal;
+  color: var(--grey-pure-white);
   text-decoration: underline;
+  cursor: pointer;
+  display: inline;
 }
 
 .wealthmgmt-testimonials__author {

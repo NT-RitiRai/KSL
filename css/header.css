@@ -1,4 +1,48 @@
-/* Header / Nav — Figma node 1540:8897 */
+/* Pre-Header Top Bar with Social Links (Desktop & Mobile) */
+.top-bar {
+  background: #002244;
+  padding: 8px var(--container-pad, 24px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.top-bar__inner {
+  max-width: var(--container-max-w, 1280px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.top-bar__social {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.top-bar__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  opacity: 0.9;
+  text-decoration: none;
+}
+
+.top-bar__social a:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.top-bar__social img {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+  display: block;
+}
 
 .site-header {
   position: sticky;
@@ -15,7 +59,7 @@
   padding: 20px var(--container-pad);
 }
 
-/* Frosted-glass background lives on a pseudo-element rather than .nav itself —
+/* Frosted-glass background lives on a pseudo-element rather than .nav itself -
    backdrop-filter/transform/filter on .nav would make it a containing block
    for position:fixed descendants (the mobile .nav__links drawer), trapping
    the drawer inside the thin nav bar instead of the viewport. */
@@ -61,6 +105,88 @@
   color: var(--primary-blue);
 }
 
+/* Nav Dropdown (matching Investment Banking header style) */
+.nav__dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav__dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--grey-dark-grey);
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.nav__dropdown-toggle:hover {
+  color: var(--primary-blue);
+}
+
+.nav__dropdown-toggle:active {
+  opacity: 0.7;
+}
+
+.nav__dropdown-toggle img {
+  width: 21px;
+  height: 24px;
+  transition: transform 0.2s ease;
+}
+
+.nav__dropdown.is-open .nav__dropdown-toggle,
+.nav__dropdown:hover .nav__dropdown-toggle {
+  color: var(--primary-blue);
+  font-weight: 500;
+}
+
+.nav__dropdown.is-open .nav__dropdown-toggle img,
+.nav__dropdown:hover .nav__dropdown-toggle img {
+  transform: rotate(180deg);
+}
+
+.nav__dropdown-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 180px;
+  background: var(--grey-pure-white);
+  box-shadow: var(--dropdown-shadow);
+  border-radius: 8px;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  z-index: 1000;
+}
+
+.nav__dropdown.is-open .nav__dropdown-panel,
+.nav__dropdown:hover .nav__dropdown-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.nav__dropdown-panel a {
+  font-size: 16px;
+  color: var(--grey-dark-grey);
+  transition: color 0.15s ease;
+}
+
+.nav__dropdown-panel a:hover {
+  color: var(--primary-blue);
+}
+
 .nav__login {
   display: inline-flex;
   align-items: center;
@@ -81,20 +207,10 @@
   box-shadow: 0 8px 20px rgba(0, 89, 154, 0.24);
 }
 
-.nav__login:hover img {
-  filter: brightness(0) invert(1);
-}
-
 .nav__login:active {
   transform: translateY(0);
   filter: brightness(0.92);
   box-shadow: none;
-}
-
-.nav__login img {
-  width: 21px;
-  height: 24px;
-  transition: filter 0.15s ease;
 }
 
 .nav__cta {
@@ -124,62 +240,6 @@
 .nav__login:focus-visible {
   outline: 2px solid var(--primary-blue);
   outline-offset: 2px;
-}
-
-.nav__login-item {
-  position: relative;
-}
-
-.nav__login-menu {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  min-width: 200px;
-  background: var(--grey-pure-white);
-  border: 1px solid var(--grey-light-grey);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-  padding: 8px;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 20;
-}
-
-.nav__login-menu::before {
-  content: "";
-  position: absolute;
-  top: -12px;
-  left: 0;
-  right: 0;
-  height: 12px;
-  background: transparent;
-}
-
-.nav__login-item.is-open .nav__login-menu {
-  display: flex;
-}
-
-/* Scoped to real hover-capable pointers (mouse/trackpad) — on touch devices
-   :hover can stick after a tap with no matching "unhover" gesture, fighting
-   the click-based toggle above. */
-@media (hover: hover) and (pointer: fine) {
-  .nav__login-item:hover .nav__login-menu {
-    display: flex;
-  }
-}
-
-.nav__login-menu-link {
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 15px;
-  color: var(--grey-dark-grey);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.nav__login-menu-link:hover {
-  background: var(--blue-tint-04);
-  color: var(--primary-blue);
 }
 
 .nav__menu-item {
@@ -247,7 +307,7 @@
   pointer-events: none;
 }
 
-/* Hamburger flyout — Figma node 1134:3811 ("Header", Variant2), replaces the old
+/* Hamburger flyout - Figma node 1134:3811 ("Header", Variant2), replaces the old
    hover-on-"Products" mega menu; now lives under the circular hamburger button. */
 .nav__flyout {
   position: absolute;
@@ -384,7 +444,7 @@
     margin: 0 -24px 8px;
     /* Top padding absorbs the inset .nav__links used to reserve as its own
        top padding, so this element's solid background now covers that
-       region too — nothing can render above/behind it once stuck. */
+       region too - nothing can render above/behind it once stuck. */
     padding: max(20px, env(safe-area-inset-top)) 24px 16px;
     background: var(--grey-pure-white);
   }
@@ -412,20 +472,22 @@
     flex-direction: column;
     align-items: stretch;
     /* Base (desktop) rule sets justify-content: flex-end for the horizontal
-       row layout — never meant for this vertical column drawer, where it
+       row layout - never meant for this vertical column drawer, where it
        silently pushed all content toward the bottom (invisible before, since
        the always-expanded flyout used to fill the full height anyway; now
        that the flyout collapses by default, the shorter content leaves room
        for it to visibly happen, showing as blank space above the links). */
     justify-content: flex-start;
     /* Top inset moved onto .nav__drawer-header's own padding (below) instead
-       of here — as container padding it left a gap above the sticky header
+       of here - as container padding it left a gap above the sticky header
        with no solid background, letting scrolled content bleed through it. */
     padding: 0 24px 32px;
     gap: 16px;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
     transform: translateX(100%);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.25s step-end;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
@@ -437,7 +499,9 @@
     display: flex !important;
     transform: translateX(0) !important;
     visibility: visible !important;
+    pointer-events: auto !important;
     opacity: 1 !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s step-start;
   }
 
   .nav__links > * {
@@ -469,13 +533,59 @@
     border-bottom: 1px solid var(--grey-lightest-grey);
   }
 
-  .nav__login-item {
+  .nav__dropdown {
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav__dropdown-toggle {
+    width: 100%;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--blue-tint-04);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary-blue);
+    border: none;
+  }
+
+  .nav__dropdown-panel {
+    position: static;
+    box-shadow: none;
+    padding: 8px 0 8px 12px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    min-width: auto;
+    width: 100%;
+  }
+
+  .nav__dropdown.is-open .nav__dropdown-panel {
+    display: flex;
+  }
+
+  .nav__dropdown-panel a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--grey-dark-grey);
+    padding: 8px 12px;
+  }
+
+  .nav__dropdown-panel a:hover {
+    color: var(--primary-blue);
   }
 
   .nav__login {
     width: 100%;
-    justify-content: space-between;
+    justify-content: center;
     padding: 10px 14px;
     background: var(--blue-tint-04);
     border-radius: 8px;
@@ -483,34 +593,6 @@
     font-weight: 600;
     color: var(--primary-blue);
     cursor: pointer;
-  }
-
-  .nav__login-menu {
-    position: static;
-    display: none;
-    flex-direction: column;
-    box-shadow: none;
-    border: none;
-    background: transparent;
-    padding: 8px 0 0 8px;
-    gap: 8px;
-  }
-
-  .nav__login-item.is-open .nav__login-menu {
-    display: flex !important;
-  }
-
-  .nav__login-menu::before {
-    display: none;
-  }
-
-  .nav__login-menu-link {
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--grey-dark-grey);
-    padding: 8px 12px;
-    background: rgba(0, 0, 0, 0.03);
-    border-radius: 6px;
   }
 
   .nav__cta {
@@ -525,7 +607,7 @@
     width: 100%;
   }
 
-  /* The toggle button itself isn't needed on mobile — the flyout below is
+  /* The toggle button itself isn't needed on mobile - the flyout below is
      shown directly, always expanded, right after "Open an account" rather
      than behind a tap. */
   .nav__menu-toggle {

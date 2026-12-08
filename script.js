@@ -96,48 +96,11 @@ window.toggleFooterLegal = function (e) {
         }
       });
 
-      var navAnchors = navLinks.querySelectorAll("a:not(#navLoginToggle)");
+      var navAnchors = navLinks.querySelectorAll("a");
       navAnchors.forEach(function (link) {
         link.addEventListener("click", function () {
           closeMobileNav();
         });
-      });
-    }
-
-    var loginItem = document.getElementById("navLoginItem");
-    var loginToggle = document.getElementById("navLoginToggle");
-
-    if (loginItem && loginToggle) {
-      // Desktop hover is handled purely by CSS (.nav__login-item:hover
-      // .nav__login-menu), so click is the only JS-driven toggle here.
-      // mouseenter/mouseleave listeners used to duplicate that, but touch
-      // devices synthesize mouseenter+mouseleave right around a tap, which
-      // raced with this click handler and made the dropdown flash open then
-      // immediately close instead of staying open.
-      loginToggle.addEventListener("click", function (event) {
-        event.stopPropagation();
-        var isOpen = loginItem.classList.contains("is-open");
-        if (isOpen) {
-          loginItem.classList.remove("is-open");
-          loginToggle.setAttribute("aria-expanded", "false");
-        } else {
-          loginItem.classList.add("is-open");
-          loginToggle.setAttribute("aria-expanded", "true");
-        }
-      });
-
-      document.addEventListener("click", function (event) {
-        if (!loginItem.contains(event.target)) {
-          loginItem.classList.remove("is-open");
-          loginToggle.setAttribute("aria-expanded", "false");
-        }
-      });
-
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-          loginItem.classList.remove("is-open");
-          loginToggle.setAttribute("aria-expanded", "false");
-        }
       });
     }
 
@@ -178,7 +141,7 @@ window.toggleFooterLegal = function (e) {
     var footerLegalToggle = document.getElementById("footerLegalToggle");
     var footerLegalExpanded = document.getElementById("footerLegalExpanded");
 
-    if (footerLegalToggle && footerLegalExpanded) {
+    if (footerLegalToggle && footerLegalExpanded && !footerLegalToggle.hasAttribute("onclick")) {
       footerLegalToggle.addEventListener("click", function (e) {
         window.toggleFooterLegal(e);
       });
